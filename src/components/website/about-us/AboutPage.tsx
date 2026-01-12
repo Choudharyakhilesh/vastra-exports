@@ -1,225 +1,170 @@
 "use client";
 
 import React from "react";
-import { Store, Target, Heart, Award, Users, TrendingUp, ArrowRight } from "lucide-react";
 import { motion } from "framer-motion";
+import { Truck, ShieldCheck, RefreshCcw, Headset, ArrowRight, Diamond } from "lucide-react";
 import { Button } from "@/components/ui/button";
 
 export function AboutSection() {
-  const stats = [
-    { icon: Users, value: "50K+", label: "Happy Customers" },
-    { icon: Store, value: "10K+", label: "Products" },
-    { icon: Award, value: "15+", label: "Awards Won" },
-    { icon: TrendingUp, value: "99%", label: "Satisfaction Rate" },
-  ];
-
-  const values = [
-    {
-      icon: Target,
-      title: "Our Mission",
-      description: "To provide unmatched value with premium quality and transparent service.",
-    },
-    {
-      icon: Heart,
-      title: "Our Values",
-      description: "Integrity, craftsmanship, customer-first mindset, and long-term trust.",
-    },
-    {
-      icon: Award,
-      title: "Our Promise",
-      description: "Consistent quality, honest pricing, and dedicated support—always.",
-    },
+  const serviceHighlights = [
+    { icon: Truck, title: "Free Shipping", desc: "Capped at $39 per order" },
+    { icon: ShieldCheck, title: "Secure Payments", desc: "Up to 12 months installments" },
+    { icon: RefreshCcw, title: "14-Day Returns", desc: "Shop with confidence" },
+    { icon: Headset, title: "24/7 Support", desc: "Delivered to your door" },
   ];
 
   const team = [
     {
-      name: "Sarah Johnson",
-      role: "CEO & Founder",
-      image:
-        "https://images.unsplash.com/photo-1494790108377-be9c29b29330?w=400&h=400&fit=crop",
+      name: "Adrian Stone",
+      role: "CEO",
+      img: "https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?w=400",
     },
     {
-      name: "Michael Chen",
-      role: "CTO",
-      image:
-        "https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?w=400&h=400&fit=crop",
-    },
-    {
-      name: "Emily Rodriguez",
-      role: "Head of Marketing",
-      image:
-        "https://images.unsplash.com/photo-1438761681033-6461ffad8d80?w=400&h=400&fit=crop",
-    },
-    {
-      name: "David Kim",
-      role: "Operations Manager",
-      image:
-        "https://images.unsplash.com/photo-1500648767791-00dcc994a43e?w=400&h=400&fit=crop",
+      name: "Karen Ryan",
+      role: "Lead Designer",
+      img: "https://images.unsplash.com/photo-1494790108377-be9c29b29330?w=400",
     },
   ];
 
   return (
-    <div className="bg-[#FAFAF9] min-h-screen selection:bg-amber-100">
-      {/* --- HERO SECTION --- */}
-      <section className="relative h-[500px] flex items-center justify-center">
-        <div className="absolute inset-0 z-0">
+    <div className=" min-h-screen text-stone-900 overflow-hidden font-sans">
+      {/* 1. HERO SECTION: Full Width Image + Overlay */}
+      <section className="relative h-[20vh] flex items-center justify-center overflow-hidden">
+        {/* <div className="absolute inset-0">
           <img
             src="https://images.unsplash.com/photo-1441986300917-64674bd600d8?w=1920"
-            className="w-full h-full object-cover opacity-80"
-            alt="Hero"
+            className="w-full h-full object-cover scale-110 blur-[1px]"
+            alt="Vastra Hero"
           />
-        </div>
-        <div className="container mx-auto px-6 relative z-10 text-center">
-          <motion.span
-            initial={{ opacity: 0, y: 10 }}
-            whileInView={{ opacity: 1, y: 0 }}
-            className="text-amber-700 font-bold tracking-[0.3em] uppercase text-xs block mb-4"
-          >
-            Luxury Exports Since 2020
-          </motion.span>
+          <div className="absolute inset-0 bg-black/40" />
+        </div> */}
+        <div className="relative z-10 text-center text-primary px-6">
           <motion.h1
             initial={{ opacity: 0, y: 20 }}
-            whileInView={{ opacity: 1, y: 0 }}
-            transition={{ delay: 0.2 }}
-            className="text-6xl md:text-8xl font-serif text-slate-900 mb-6 tracking-tight"
+            animate={{ opacity: 1, y: 0 }}
+            className="text-5xl md:text-7xl font-serif tracking-tight"
           >
             About Vastra
-            {/* <span className="italic text-stone-500 font-light">Vastra</span> */}
           </motion.h1>
-          <motion.p
-            initial={{ opacity: 0 }}
-            whileInView={{ opacity: 1 }}
-            transition={{ delay: 0.4 }}
-            className="text-slate-900  text-lg md:text-xl max-w-2xl mx-auto font-normal leading-relaxed"
+        </div>
+      </section>
+
+      {/* 2. OUR STORY SECTION: Split Layout */}
+      <section className="py-10 px-6 max-w-7xl mx-auto">
+        <div className="grid lg:grid-cols-2 gap-16 items-center">
+          <motion.div
+            initial={{ opacity: 0, x: -30 }}
+            whileInView={{ opacity: 1, x: 0 }}
+            className="relative"
           >
-            Delivering excellence with commitment, trust, and premium quality global fashion.
-          </motion.p>
-        </div>
-      </section>
-
-      {/* --- STATS SECTION (BENTO STYLE) --- */}
-      <section className="py-5 container mx-auto px-6">
-        <div className="grid grid-cols-2 lg:grid-cols-4 gap-6">
-          {stats.map((stat, index) => (
-            <motion.div
-              key={index}
-              initial={{ opacity: 0, y: 20 }}
-              whileInView={{ opacity: 1, y: 0 }}
-              viewport={{ once: true }}
-              transition={{ delay: index * 0.1 }}
-              className={`p-10 rounded-[2.5rem] border transition-all duration-500 ${
-                index % 2 === 0
-                  ? "bg-white border-stone-100 shadow-xl shadow-stone-200/40"
-                  : "bg-stone-50 border-stone-200"
-              } flex flex-col items-center text-center`}
-            >
-              <div className="p-4 bg-amber-50 rounded-2xl text-amber-700 mb-4">
-                <stat.icon size={28} strokeWidth={1.5} />
-              </div>
-              <div className="text-4xl font-bold text-slate-900 mb-1 tracking-tight">
-                {stat.value}
-              </div>
-              <div className="text-xs font-semibold text-slate-400 uppercase tracking-widest">
-                {stat.label}
-              </div>
-            </motion.div>
-          ))}
-        </div>
-      </section>
-
-      {/* --- OUR STORY SECTION --- */}
-      <section className="py-5">
-        <div className="container mx-auto px-6">
-          <div className="grid lg:grid-cols-2 gap-20 items-center">
-            <motion.div
-              initial={{ opacity: 0, x: -30 }}
-              whileInView={{ opacity: 1, x: 0 }}
-              viewport={{ once: true }}
-            >
-              <h2 className="text-4xl md:text-6xl text-slate-900 mb-8 leading-tight">
-                Our Journey & <br />{" "}
-                <span className=" font-light text-amber-700">Visionary Story</span>
-              </h2>
-              <div className="space-y-6 text-lg text-slate-600 font-light leading-relaxed border-l-2 border-amber-200 pl-8">
-                <p>
-                  Founded in 2020, our journey began with a simple mission—deliver premium
-                  quality clothing without compromise. We handle everything from design to
-                  global shipping.
-                </p>
-                <p>
-                  Today, we proudly serve thousands of customers worldwide, built on trust,
-                  craftsmanship, and unmatched service consistency from Jaipur to the world.
-                </p>
-              </div>
-            </motion.div>
-            <motion.div
-              initial={{ opacity: 0, scale: 0.95 }}
-              whileInView={{ opacity: 1, scale: 1 }}
-              viewport={{ once: true }}
-              className="relative"
-            >
+            <div className="rounded-2xl overflow-hidden shadow-2xl">
               <img
-                src="https://images.unsplash.com/photo-1556742049-0cfed4f6a45d?w=800&h=600&fit=crop"
-                className="rounded-[3rem] shadow-2xl transition-all duration-700 hover:scale-105"
-                alt="Story"
+                src="https://images.unsplash.com/photo-1483985988355-763728e1935b?w=800"
+                alt="Our Story"
+                className="w-full object-cover aspect-[4/3]"
               />
-              <div className="absolute -bottom-10 -right-10 w-64 h-64 bg-amber-50 rounded-full -z-10 blur-3xl opacity-60" />
-            </motion.div>
-          </div>
-        </div>
-      </section>
-
-      {/* --- VALUES SECTION --- */}
-      <section className="py-5 bg-white/50 border-y border-stone-200">
-        <div className="container mx-auto px-6">
-          <div className="text-center mb-5">
-            <h2 className="text-4xl font-serif text-slate-900 mb-4">What Drives Us</h2>
-            <div className="h-1 w-20 bg-amber-500 mx-auto rounded-full" />
-          </div>
-          <div className="grid md:grid-cols-3 gap-8">
-            {values.map((value, index) => (
-              <motion.div
-                key={index}
-                whileHover={{ y: -10 }}
-                className="bg-white p-12 rounded-[3rem] border border-stone-100 shadow-sm hover:shadow-xl transition-all"
-              >
-                <div className="w-14 h-14 bg-amber-50 rounded-2xl flex items-center justify-center text-amber-700 mb-6">
-                  <value.icon size={26} strokeWidth={1.5} />
+            </div>
+            {/* Overlay badge like in your image */}
+            <div className="absolute -top-6 -left-6 bg-white p-4 rounded-xl shadow-lg max-w-[200px] hidden md:block border border-stone-100">
+              <div className="flex items-center gap-3 mb-2">
+                <div className="w-8 h-8 rounded-full bg-stone-100 flex items-center justify-center">
+                  👗
                 </div>
-                <h3 className="text-2xl font-serif text-slate-900 mb-4">{value.title}</h3>
-                <p className="text-slate-500 font-light leading-relaxed">{value.description}</p>
-              </motion.div>
-            ))}
+                <p className="text-[10px] font-bold text-stone-400 uppercase">Just Bought!</p>
+              </div>
+              <p className="text-xs font-serif italic">Rena Vox Set</p>
+              <p className="text-[9px] text-stone-400 mt-1">5 mins ago • Jaipur</p>
+            </div>
+          </motion.div>
+
+          <div className="space-y-6">
+            <h2 className="text-4xl md:text-5xl font-serif">Our Story</h2>
+            <h3 className="text-xl font-medium text-stone-600 italic">
+              Crafting elegance since 2020.
+            </h3>
+            <p className="text-stone-500 leading-relaxed font-light">
+              Founded on the principles of luxury and accessibility, Vastra Exports brings the
+              rich textile heritage of India to the global stage. We believe that fashion should
+              be a seamless blend of traditional craftsmanship and contemporary aesthetics.
+            </p>
+            <p className="text-stone-500 leading-relaxed font-light">
+              Every piece in our collection is meticulously curated, ensuring that our clients
+              receive nothing but the finest quality. From sourcing raw materials to the final
+              stitch, we maintain a standard that speaks for itself.
+            </p>
           </div>
         </div>
       </section>
 
-      {/* --- TEAM SECTION --- */}
-      <section className="py-5 pb-16">
-        <div className="container mx-auto px-6 text-center">
-          <h2 className="text-4xl font-serif text-slate-900 mb-16 tracking-tight">
-            Meet The Visionaries
+      {/* 3. BEHIND THE BRANDS: Team Section */}
+      <section className="py-24 bg-stone-700 text-white rounded-2xl relative overflow-hidden">
+        {/* Subtle background text like high-end sites */}
+        <div className="absolute top-0 left-0 text-[15rem] font-serif opacity-5 select-none pointer-events-none -translate-x-20">
+          VASTRA
+        </div>
+
+        <div className="max-w-7xl mx-auto px-6 relative z-10">
+          <div className="grid lg:grid-cols-12 gap-12 items-center">
+            <div className="lg:col-span-4 space-y-6">
+              <h2 className="text-4xl md:text-5xl font-serif">Behind The Brands</h2>
+              <p className="text-stone-400 font-light leading-relaxed">
+                We are a female-founded, 100% human-led team of collaborative dreamers who value
+                innovation, curiosity, and free-thinking fearlessness in everything we do.
+              </p>
+            </div>
+
+            <div className="lg:col-span-8 grid sm:grid-cols-2 gap-8">
+              {team.map((member, i) => (
+                <motion.div
+                  key={i}
+                  whileHover={{ y: -10 }}
+                  className="bg-white rounded-2xl overflow-hidden group shadow-xl"
+                >
+                  <div className="aspect-[4/5] overflow-hidden">
+                    <img
+                      src={member.img}
+                      className="w-full h-full object-cover group-hover:scale-110 transition-transform duration-700"
+                      alt={member.name}
+                    />
+                  </div>
+                  <div className="p-6 text-stone-900">
+                    <h4 className="text-xl font-serif">{member.name}</h4>
+                    <p className="text-xs text-stone-400 uppercase tracking-widest font-bold mt-1">
+                      {member.role}
+                    </p>
+                  </div>
+                </motion.div>
+              ))}
+            </div>
+          </div>
+        </div>
+      </section>
+
+      {/* 4. MISSION STATEMENT */}
+      <section className="py-10 text-center px-6">
+        <div className="max-w-4xl mx-auto space-y-8">
+          <Diamond className="w-12 h-12 mx-auto text-stone-300" strokeWidth={1} />
+          <h2 className="text-4xl md:text-6xl font-serif leading-tight">
+            We’re committing to create the change we want to see in the world
           </h2>
-          <div className="grid sm:grid-cols-2 lg:grid-cols-4 gap-10">
-            {team.map((member, index) => (
-              <motion.div key={index} className="group">
-                <div className="relative mb-6 overflow-hidden rounded-[2.5rem]">
-                  <img
-                    src={member.image}
-                    className="w-full h-96 object-cover group-hover:scale-110 transition-all duration-700"
-                    alt={member.name}
-                  />
-                  <div className="absolute inset-0 bg-stone-900/10 group-hover:bg-transparent transition-all" />
-                </div>
-                <h3 className="text-xl font-serif text-slate-900 mb-1 tracking-tight">
-                  {member.name}
-                </h3>
-                <p className="text-amber-600 text-xs font-bold tracking-widest uppercase">
-                  {member.role}
-                </p>
-              </motion.div>
-            ))}
-          </div>
+        </div>
+      </section>
+
+      {/* 5. SERVICE HIGHLIGHTS: Icon Bar */}
+      <section className="pb-20 px-6">
+        <div className="max-w-7xl mx-auto grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
+          {serviceHighlights.map((item, i) => (
+            <div
+              key={i}
+              className="p-8 bg-white border border-stone-100 rounded-2xl text-center space-y-4 hover:shadow-lg transition-all"
+            >
+              <item.icon className="w-8 h-8 mx-auto text-stone-400" strokeWidth={1.5} />
+              <div>
+                <h4 className="font-bold text-sm uppercase tracking-wider">{item.title}</h4>
+                <p className="text-xs text-stone-400 mt-1">{item.desc}</p>
+              </div>
+            </div>
+          ))}
         </div>
       </section>
     </div>

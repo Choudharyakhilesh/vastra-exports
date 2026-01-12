@@ -25,6 +25,7 @@ export interface IProducts {
   images: string[];
   fabric: string;
   name: string;
+  related_products: IProducts[];
 }
 
 export interface IProductsPage {

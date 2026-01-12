@@ -1,3 +1,5 @@
+"use client";
+
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Dialog, DialogContent } from "@/components/ui/dialog";
@@ -8,11 +10,9 @@ import { useState } from "react";
 
 // Swiper Imports
 import { Swiper as SwiperReact, SwiperSlide } from "swiper/react";
-import { Autoplay, Thumbs, FreeMode, Navigation } from "swiper/modules";
+import { Autoplay, Navigation } from "swiper/modules";
 import type { Swiper as SwiperType } from "swiper";
 import "swiper/css";
-import "swiper/css/thumbs";
-import "swiper/css/free-mode";
 import "swiper/css/navigation";
 import { IProducts } from "@/store/products-store";
 
@@ -25,10 +25,11 @@ interface QuickViewModalProps {
 export function QuickViewModal({ product, open, onClose }: QuickViewModalProps) {
   const { start } = useTopLoader();
   const router = useRouter();
-  const [
-    thumbsSwiper,
-    // setThumbsSwiper
-  ] = useState<SwiperType | null>(null);
+
+  // 1. Main Swiper instance ko store karne ke liye state
+  const [mainSwiper, setMainSwiper] = useState<SwiperType | null>(null);
+  // Active index track karne ke liye (taaki thumbnail highlit ho sake)
+  const [activeIndex, setActiveIndex] = useState(0);
 
   if (!product) return null;
 
@@ -43,13 +44,14 @@ export function QuickViewModal({ product, open, onClose }: QuickViewModalProps) 
         </button>
 
         <div className="grid md:grid-cols-2 h-[600px]">
-          {/* Left Side: Main Image (Ab ye poore area mein dikhegi) */}
+          {/* Left Side: Main Slider */}
           <div className="h-full bg-stone-50 relative">
             <SwiperReact
-              modules={[Autoplay, Thumbs, Navigation]}
-              thumbs={{
-                swiper: thumbsSwiper && !thumbsSwiper.destroyed ? thumbsSwiper : null,
-              }}
+              modules={[Autoplay, Navigation]}
+              // 2. Swiper instance ko state mein set karna
+              onSwiper={setMainSwiper}
+              // 3. Slide change hone par index update karna
+              onSlideChange={(swiper) => setActiveIndex(swiper.activeIndex)}
               autoplay={{ delay: 4000, disableOnInteraction: false }}
               className="h-full w-full"
             >
@@ -65,21 +67,21 @@ export function QuickViewModal({ product, open, onClose }: QuickViewModalProps) 
             </SwiperReact>
           </div>
 
-          {/* Right Side: Details + Thumbnails (Blank space yahan use ho jayega) */}
-          <div className="p-3 flex flex-col h-full overflow-y-auto custom-scrollbar bg-white">
+          {/* Right Side: Details + Gallery */}
+          <div className="p-6 flex flex-col h-full overflow-y-auto custom-scrollbar bg-white">
             <div className="flex-1">
               <Badge variant="outline" className="mb-3 text-primary border-secondary">
                 {product.category_name}
               </Badge>
               <h2 className="text-2xl font-bold text-stone-900 mb-2">{product.title}</h2>
 
-              <div className="flex items-center gap-6 mb-3">
+              <div className="flex items-center gap-6 mb-4">
                 <div className="flex items-center gap-2.5">
                   <div className="p-2 bg-stone-100 rounded-lg">
                     <Layers className="h-3 w-3 text-stone-600" />
                   </div>
                   <div className="flex items-center gap-1">
-                    <span className="text-xs tracking-wider text-stone-400 font-bold">
+                    <span className="text-xs tracking-wider text-stone-400 font-bold uppercase">
                       Fabric:
                     </span>
                     <span className="text-xs font-semibold text-stone-800">
@@ -95,8 +97,8 @@ export function QuickViewModal({ product, open, onClose }: QuickViewModalProps) 
                     <Hash className="h-3 w-3 text-stone-600" />
                   </div>
                   <div className="flex items-center gap-1">
-                    <span className="text-[10px] tracking-wider text-stone-400 font-bold">
-                      Style Code:
+                    <span className="text-[10px] tracking-wider text-stone-400 font-bold uppercase">
+                      Code:
                     </span>
                     <span className="text-sm font-mono font-bold text-primary">
                       #{product.style_code || "VX-2024"}
@@ -105,23 +107,30 @@ export function QuickViewModal({ product, open, onClose }: QuickViewModalProps) 
                 </div>
               </div>
 
-              <p className="text-stone-600 text-sm leading-relaxed mb-4">
+              <p className="text-stone-600 text-sm leading-relaxed mb-6">
                 {product.description}
               </p>
 
-              {/* Thumbnails shifted to this "Blank Space" */}
-              <div className="mb-2">
+              {/* Product Gallery (Thumbnails) */}
+              <div className="mb-6">
                 <p className="text-[10px] uppercase tracking-widest text-stone-400 font-bold mb-3">
                   Product Gallery
                 </p>
-                <div className="grid grid-cols-3 gap-3">
+                <div className="grid grid-cols-4 gap-2">
                   {product.images.map((img, index) => (
                     <button
                       key={index}
+                      // 4. Thumbnail click logic: slide to specific index
                       onClick={() => {
-                        // thumbnail click pe main slider change karna ho to yahan logic aa sakta hai
+                        if (mainSwiper) {
+                          mainSwiper.slideTo(index);
+                        }
                       }}
-                      className="relative aspect-square rounded-xl overflow-hidden border border-stone-200 hover:border-stone-900 transition"
+                      className={`relative aspect-square rounded-lg overflow-hidden border-2 transition-all duration-300 ${
+                        activeIndex === index
+                          ? "border-stone-900 scale-95 opacity-100 shadow-md"
+                          : "border-stone-100 opacity-60 hover:opacity-100 hover:border-stone-300"
+                      }`}
                     >
                       <img
                         src={img}
@@ -137,7 +146,7 @@ export function QuickViewModal({ product, open, onClose }: QuickViewModalProps) 
             <div className="pt-4 mt-auto">
               <Button
                 variant="default"
-                className="w-full text-base font-semibold shadow-lg shadow-stone-200"
+                className="w-full h-12 text-base font-semibold shadow-lg shadow-stone-200 bg-stone-900 hover:bg-stone-800 rounded-xl"
                 onClick={() => {
                   start();
                   router.push(`/productsdetails/${product.id}`);
@@ -149,20 +158,6 @@ export function QuickViewModal({ product, open, onClose }: QuickViewModalProps) 
           </div>
         </div>
       </DialogContent>
-
-      <style jsx global>{`
-        .thumbs-swiper .swiper-slide-thumb-active {
-          border-color: #1c1917 !important;
-          transform: scale(0.95);
-        }
-        .thumbs-swiper .swiper-slide {
-          opacity: 0.5;
-          transition: all 0.3s ease;
-        }
-        .thumbs-swiper .swiper-slide-thumb-active {
-          opacity: 1;
-        }
-      `}</style>
     </Dialog>
   );
 }

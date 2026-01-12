@@ -1,5 +1,6 @@
 "use client";
 
+import { useHomeStore } from "@/store/home-store";
 import { Menu, X } from "lucide-react";
 import Image from "next/image";
 import Link from "next/link";
@@ -10,6 +11,12 @@ export function Header() {
   const pathname = usePathname();
   const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false);
   const [isScrolled, setIsScrolled] = useState(false);
+
+  const { getHomeData } = useHomeStore();
+
+  useEffect(() => {
+    getHomeData();
+  }, [getHomeData]);
 
   useEffect(() => {
     const handleScroll = () => {

@@ -19,15 +19,9 @@ import { useTopLoader } from "nextjs-toploader";
 export function BlogSectionCrousal() {
   const router = useRouter();
   const { start } = useTopLoader();
-  const { getHomeData, homePageData } = useHomeStore();
-
-  useEffect(() => {
-    getHomeData();
-  }, [getHomeData]);
+  const { homePageData } = useHomeStore();
 
   const blogs = homePageData?.blogs || [];
-
-  console.log("blogs", blogs);
 
   if (!blogs.length) return null;
 

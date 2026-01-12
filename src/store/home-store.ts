@@ -32,11 +32,19 @@ export interface IBlog {
   related_blogs?: IBlog[];
 }
 
+export interface ISettings {
+  id: number;
+  key: string;
+  value: string;
+  description?: string | null;
+}
+
 
 export interface IHomePage {
   status: boolean | string;
   message: string;
   blogs: IBlog[];
+  setting: ISettings[];
 }
 
 export interface IBlogPage {

@@ -1,162 +1,251 @@
 "use client";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
+import { Checkbox } from "@/components/ui/checkbox"; // Checkbox install kar lena agar nahi hai
+import {
+  Sheet,
+  SheetContent,
+  SheetHeader,
+  SheetTitle,
+  SheetTrigger,
+  SheetFooter,
+  SheetClose,
+} from "@/components/ui/sheet"; // Shadcn Sheet component
 import { IProducts, useProductsStore } from "@/store/products-store";
 import { AnimatePresence, motion } from "framer-motion";
-import { Search, X } from "lucide-react";
+import { Search, X, Filter, ChevronRight } from "lucide-react";
 import { useEffect, useMemo, useState } from "react";
 import { ProductCard } from "./ProductCard";
 import { QuickViewModal } from "./QuickViewModal";
+import Nodata from "@/lib/no-data";
 
 export function AllProductList() {
   const [selectedProduct, setSelectedProduct] = useState<IProducts | null>(null);
   const [isQuickViewOpen, setIsQuickViewOpen] = useState(false);
   const [searchQuery, setSearchQuery] = useState("");
-  const [activeCategory, setActiveCategory] = useState("All");
 
-  const {
-    getAllProductsList,
-    allProductsListData,
-    // allProductsListLoading,
-    getProductCategory,
-    allCategoryListData,
-  } = useProductsStore();
+  // 1. Multiple Category Selection State
+  const [selectedCategories, setSelectedCategories] = useState<string[]>(["All"]);
+  const [tempSelected, setTempSelected] = useState<string[]>(["All"]); // Drawer ke liye temporary state
+
+  const { getAllProductsList, allProductsListData, getProductCategory, allCategoryListData } =
+    useProductsStore();
 
   useEffect(() => {
     getAllProductsList();
     getProductCategory();
   }, [getAllProductsList, getProductCategory]);
 
-  console.log("allProductsListData", allProductsListData);
-  console.log("allCategoryListData", allCategoryListData);
-
-  const categories = useMemo(() => {
-    if (!allCategoryListData || allCategoryListData?.length === 0) {
-      return ["All"];
-    }
-
+  const allCategories = useMemo(() => {
+    if (!allCategoryListData) return ["All"];
     return ["All", ...allCategoryListData.map((cat) => cat.name)];
   }, [allCategoryListData]);
 
-  const handleQuickView = (product: IProducts) => {
-    setSelectedProduct(product);
-    setIsQuickViewOpen(true);
+  // Main screen par dikhne wali categories (All + First 5)
+  const visibleCategories = allCategories.slice(0, 6);
+
+  // 2. Multi-select Checkbox Toggle Logic
+  const handleCategoryToggle = (cat: string) => {
+    setTempSelected((prev) => {
+      if (cat === "All") return ["All"];
+
+      const newSelection = prev.filter((item) => item !== "All");
+      if (newSelection.includes(cat)) {
+        const filtered = newSelection.filter((item) => item !== cat);
+        return filtered.length === 0 ? ["All"] : filtered;
+      } else {
+        return [...newSelection, cat];
+      }
+    });
   };
 
-  // Logic: Search aur Category dono ek saath handle honge
-  const filteredProducts =
-    allProductsListData?.filter((product) => {
-      const matchesSearch = product.title?.toLowerCase().includes(searchQuery.toLowerCase());
+  const applyFilters = () => {
+    setSelectedCategories(tempSelected);
+  };
 
-      const matchesCategory =
-        activeCategory === "All" || product.category_name === activeCategory;
+  // 3. Updated Filtering Logic for Multiple Categories
+  const filteredProducts = useMemo(() => {
+    return (
+      allProductsListData?.filter((product) => {
+        const matchesSearch = product.title?.toLowerCase().includes(searchQuery.toLowerCase());
+        const matchesCategory =
+          selectedCategories.includes("All") ||
+          selectedCategories.includes(product.category_name);
 
-      return matchesSearch && matchesCategory;
-    }) || [];
+        return matchesSearch && matchesCategory;
+      }) || []
+    );
+  }, [allProductsListData, searchQuery, selectedCategories]);
 
   return (
-    <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12 bg-[#FCFAF8] min-h-screen">
-      {/* --- Premium Header --- */}
-      <header className="mb-16 text-center space-y-6">
-        <motion.div
-          initial={{ opacity: 0, y: 20 }}
-          animate={{ opacity: 1, y: 0 }}
-          transition={{ duration: 0.6 }}
-        >
+    <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12  min-h-screen">
+      {/* Header Section */}
+      <header className="mb-8 text-center space-y-6">
+        <motion.div initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }}>
           <h1 className="text-5xl md:text-5xl font-serif text-stone-900 mb-4 tracking-tight">
             The <span className=" text-primary font-light">Full</span> Catalog
           </h1>
-          <p className="text-stone-500 max-w-xl mx-auto text-md font-light tracking-wide">
-            Discover our entire range of hand-crafted elegance, curated for the modern woman.
-          </p>
         </motion.div>
 
-        {/* --- Search & Filter Bar --- */}
+        {/* Filter Bar */}
         <div className="flex flex-col md:flex-row gap-4 items-center justify-between pt-8 border-t border-stone-200">
-          {/* Categories Tabs */}
-          <div className="flex items-center gap-2 overflow-x-auto pb-2 no-scrollbar w-full md:w-auto">
-            {categories.map((cat) => (
+          <div className="flex items-center gap-2 overflow-x-auto no-scrollbar w-full md:w-auto">
+            {visibleCategories.map((cat) => (
               <button
                 key={cat}
-                onClick={() => setActiveCategory(cat)}
-                className={`px-3 py-1 rounded-full text-xs font-bold uppercase tracking-widest transition-all whitespace-nowrap border ${
-                  activeCategory === cat
-                    ? "bg-stone-900 text-white border-stone-900 shadow-lg"
+                onClick={() => setSelectedCategories([cat])}
+                className={`px-4 py-1.5 rounded-full text-[10px] font-bold uppercase tracking-widest transition-all border ${
+                  selectedCategories.length === 1 && selectedCategories[0] === cat
+                    ? "bg-stone-900 text-white border-stone-900"
                     : "bg-white text-stone-500 border-stone-100 hover:border-stone-300"
                 }`}
               >
                 {cat}
               </button>
             ))}
+
+            {/* View More Drawer Trigger */}
+            <Sheet onOpenChange={(open) => open && setTempSelected(selectedCategories)}>
+              <SheetTrigger asChild>
+                <Button
+                  variant="ghost"
+                  className="text-xs font-bold uppercase text-stone-400 hover:text-stone-900 group"
+                >
+                  View More{" "}
+                  <ChevronRight className="w-4 h-4 ml-1 group-hover:translate-x-1 transition-transform" />
+                </Button>
+              </SheetTrigger>
+              <SheetContent side="right" className="w-[350px] sm:w-[400px]">
+                <SheetHeader className="pb-6 border-b">
+                  <SheetTitle className="text-2xl font-serif">Filter Categories</SheetTitle>
+                </SheetHeader>
+
+                <div className="py-6 space-y-4 h-[calc(100vh-200px)] overflow-y-auto custom-scrollbar">
+                  {allCategories.map((cat) => (
+                    <div
+                      key={cat}
+                      className="flex items-center space-x-3 p-2 hover:bg-stone-50 rounded-lg transition-colors cursor-pointer"
+                      onClick={() => handleCategoryToggle(cat)}
+                    >
+                      <Checkbox
+                        checked={tempSelected.includes(cat)}
+                        onCheckedChange={() => handleCategoryToggle(cat)}
+                      />
+                      <label className="text-sm font-medium text-stone-700 cursor-pointer flex-1">
+                        {cat}
+                      </label>
+                    </div>
+                  ))}
+                </div>
+
+                <SheetFooter className="absolute bottom-0 left-0 w-full p-6 border-t bg-white">
+                  <SheetClose asChild>
+                    <Button
+                      onClick={applyFilters}
+                      className="w-full bg-stone-900 hover:bg-stone-800 py-6 rounded-xl"
+                    >
+                      Apply Filters
+                    </Button>
+                  </SheetClose>
+                </SheetFooter>
+              </SheetContent>
+            </Sheet>
           </div>
 
           {/* Search Input */}
-          <div className="relative w-full md:w-72 group">
-            <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-stone-400 group-focus-within:text-stone-900 transition-colors" />
+          <div className="relative w-full md:w-60 group">
+            <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-stone-400" />
             <Input
               placeholder="Search designs..."
-              className="pl-10 rounded-full border-stone-200 focus-visible:ring-stone-900 bg-white/50 backdrop-blur-sm shadow-sm"
+              className="pl-10 rounded-full border-stone-200"
               value={searchQuery}
               onChange={(e) => setSearchQuery(e.target.value)}
             />
-            {searchQuery && (
-              <X
-                className="absolute right-3 top-1/2 -translate-y-1/2 w-4 h-4 text-stone-400 cursor-pointer"
-                onClick={() => setSearchQuery("")}
-              />
-            )}
           </div>
         </div>
+
+        {/* Selected Tags Display */}
+        {!selectedCategories.includes("All") && (
+          <div className="flex flex-wrap gap-2 pt-4">
+            {selectedCategories.map((cat) => (
+              <Badge
+                key={cat}
+                variant="secondary"
+                className="bg-stone-100 text-stone-600 px-3 py-1 flex items-center gap-1"
+              >
+                {cat}
+                <X
+                  className="w-3 h-3 cursor-pointer"
+                  onClick={() => {
+                    const newCats = selectedCategories.filter((c) => c !== cat);
+                    setSelectedCategories(newCats.length === 0 ? ["All"] : newCats);
+                  }}
+                />
+              </Badge>
+            ))}
+          </div>
+        )}
       </header>
 
-      {/* --- Product Grid with Animations --- */}
+      {/* Product Grid */}
       <motion.div
         layout
-        className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-3"
+        className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-4"
       >
         <AnimatePresence mode="popLayout">
           {filteredProducts.map((product) => (
             <motion.div
               key={product.id}
               layout
-              initial={{ opacity: 0, scale: 0.9 }}
-              animate={{ opacity: 1, scale: 1 }}
-              exit={{ opacity: 0, scale: 0.9 }}
-              transition={{ duration: 0.4 }}
+              initial={{ opacity: 0 }}
+              animate={{ opacity: 1 }}
+              exit={{ opacity: 0 }}
             >
-              <ProductCard product={product} onQuickView={handleQuickView} />
+              <ProductCard
+                product={product}
+                onQuickView={(p) => {
+                  setSelectedProduct(p);
+                  setIsQuickViewOpen(true);
+                }}
+              />
             </motion.div>
           ))}
         </AnimatePresence>
       </motion.div>
 
-      {/* --- Empty State --- */}
+      {/* Empty State */}
       {filteredProducts.length === 0 && (
-        <div className="py-40 text-center space-y-4">
-          <div className="w-20 h-20 bg-stone-100 rounded-full flex items-center justify-center mx-auto mb-6">
-            <Search className="w-8 h-8 text-stone-300" />
-          </div>
-          <h3 className="text-2xl font-serif text-stone-900">No matches found</h3>
-          <p className="text-stone-500">Try adjusting your search or category filters.</p>
+        <div className="text-center">
+          <Nodata title="Products" />
           <Button
-            variant="outline"
+            variant="default"
             onClick={() => {
               setSearchQuery("");
-              setActiveCategory("All");
+              setSelectedCategories(["All"]);
             }}
-            className="rounded-full border-stone-900 text-stone-900"
+            className=""
           >
             Clear All Filters
           </Button>
         </div>
       )}
 
-      {/* Quick View Modal */}
       <QuickViewModal
         product={selectedProduct}
         open={isQuickViewOpen}
         onClose={() => setIsQuickViewOpen(false)}
       />
     </div>
+  );
+}
+
+// Helper components missing in snippet
+function Badge({ children, className, variant }: any) {
+  return (
+    <span
+      className={`inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium ${className}`}
+    >
+      {children}
+    </span>
   );
 }

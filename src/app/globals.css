@@ -352,3 +352,7 @@ h6 {
 .font-playfair {
   font-family: "Playfair Display", serif;
 }
+
+.hide-scrollbar::-webkit-scrollbar {
+  display: none;
+}

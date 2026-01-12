@@ -5,16 +5,28 @@ import PhoneInputBase from "@/components/ui/form/phoneInput";
 import { TextAreaField } from "@/components/ui/form/textarea";
 import LoadingButton from "@/components/ui/loading-button";
 import { ContactFormSchema } from "@/schema/contact-form";
-import { Clock, Mail, MapPin, MessageSquare, Phone, User } from "lucide-react";
-import z from "zod";
-import { zodResolver } from "@hookform/resolvers/zod";
-import { Control, SubmitHandler, useForm } from "react-hook-form";
+import { useHomeStore } from "@/store/home-store";
 import { useInquiryManagementStore } from "@/store/inquiry-store";
+import { zodResolver } from "@hookform/resolvers/zod";
+import { Clock, Mail, MapPin, MessageSquare, Phone, User } from "lucide-react";
+import { SubmitHandler, useForm } from "react-hook-form";
+import z from "zod";
+
+type SettingKey = "contact_number" | "opening_hours" | "office_address" | "office_mail_address";
+
+type SettingMap = Partial<Record<SettingKey, string>>;
 
 type ContactFormData = z.infer<typeof ContactFormSchema>;
 
 const ContactPage = () => {
   const { apiCreateInquiry, createInquiryLoading } = useInquiryManagementStore();
+  const { homePageData } = useHomeStore();
+
+  const settingData: SettingMap | undefined = homePageData?.setting?.reduce((acc, item) => {
+    acc[item.key as SettingKey] = item.value;
+    return acc;
+  }, {} as SettingMap);
+
   const {
     control,
     handleSubmit,
@@ -51,33 +63,29 @@ const ContactPage = () => {
     {
       icon: Mail,
       title: "Email Us",
-      details: "support@vastra.com",
-      subdetails: "We respond within 24 hours",
+      details: settingData?.office_mail_address,
     },
     {
       icon: Phone,
       title: "Call Us",
-      details: "+91 98765 43210",
-      subdetails: "Mon–Fri • 9 AM – 6 PM",
+      details: `+91 ${settingData?.contact_number}`,
     },
     {
       icon: MapPin,
-      title: "Visit Our Studio",
-      details: "Mumbai, India",
-      subdetails: "Open by appointment",
+      title: "Visit Our Office",
+      details: settingData?.office_address,
     },
     {
       icon: Clock,
-      title: "Working Hours",
-      details: "Mon–Fri: 9 AM – 6 PM",
-      subdetails: "Sat: 10 AM – 4 PM",
+      title: "Opening Hours",
+      details: settingData?.opening_hours,
     },
   ];
 
   return (
     <div className="min-h-screen  pb-20 bg-white text-black">
       {/* HERO */}
-      <section className="relative overflow-hidden bg-black/5 py-20 mb-16">
+      <section className="relative overflow-hidden  py-5 mb-10">
         {/* <div className="absolute inset-0 opacity-60">
           <img
             src="https://images.unsplash.com/photo-1423666639041-f56000c27a9a?w=1920"
@@ -104,14 +112,13 @@ const ContactPage = () => {
               key={info.title}
               className="bg-neutral-900 border border-neutral-300 rounded-2xl p-6 shadow-sm hover:shadow-xl  transition-all"
             >
-              <div className="inline-flex items-center justify-center w-14 h-14 rounded-xl bg-neutral-200 mb-4">
-                <info.icon className="h-7 w-7 text-gray-500" />
+              <div className="inline-flex items-center justify-center w-14 h-14 rounded-xl bg-secondary mb-4">
+                <info.icon className="h-7 w-7 text-primary" />
               </div>
 
               <h3 className="text-lg font-bold mb-1">{info.title}</h3>
 
-              <p className="text-gray-300 font-medium">{info.details}</p>
-              <p className="text-sm text-gray-500 mt-1">{info.subdetails}</p>
+              <p className="text-primary font-medium">{info.details}</p>
             </div>
           ))}
         </div>
@@ -213,39 +220,15 @@ const ContactPage = () => {
           {/* MAP + FAQ */}
           <div className="space-y-8">
             {/* MAP */}
-            <div className="bg-neutral-900 border border-neutral-300 rounded-2xl shadow-xl overflow-hidden h-[400px]">
+            <div className="bg-neutral-900 border border-neutral-300 rounded-2xl shadow-xl overflow-hidden h-[520px]">
               <iframe
-                src="https://www.google.com/maps?q=26.9851597,75.7589829&z=15&output=embed"
+                src="https:\/\/www.google.com\/maps?q=26.9851597,75.7589829&z=15&output=embed"
                 width="100%"
                 height="100%"
                 style={{ border: 0 }}
                 allowFullScreen
                 loading="lazy"
               />
-            </div>
-
-            {/* FAQ */}
-            <div className="bg-neutral-900 border border-neutral-300 rounded-2xl p-8">
-              <h3 className="text-2xl font-bold mb-4">Frequently Asked</h3>
-
-              <div className="space-y-4">
-                <div className="bg-neutral-250 border border-neutral-300 rounded-xl p-4">
-                  <h4 className="font-semibold mb-1">Shipping Times?</h4>
-                  <p className="text-sm text-gray-400">Orders ship in 1–2 business days.</p>
-                </div>
-                <div className="bg-neutral-250 border border-neutral-300 rounded-xl p-4">
-                  <h4 className="font-semibold mb-1">Returns?</h4>
-                  <p className="text-sm text-gray-400">
-                    Yes, 30-day hassle-free returns available.
-                  </p>
-                </div>
-                <div className="bg-neutral-250 border border-neutral-300 rounded-xl p-4">
-                  <h4 className="font-semibold mb-1">Order Tracking?</h4>
-                  <p className="text-sm text-gray-400">
-                    Tracking number is emailed once shipped.
-                  </p>
-                </div>
-              </div>
             </div>
           </div>
         </div>

@@ -84,7 +84,7 @@ export default function AllServicesSection() {
   };
 
   return (
-    <div className="bg-[#FAF9F6] font-sans text-slate-900">
+    <div className=" font-sans text-slate-900">
       {/* --- Hero Section --- */}
       <section className="relative py-5 overflow-hidden">
         <div className="max-w-7xl mx-auto px-3">
@@ -221,7 +221,7 @@ export default function AllServicesSection() {
 
       {/* --- USPs Section --- [cite: 72, 74, 85] */}
       {/* --- USP Philosophy Section --- */}
-      <section className="py-5 bg-white border-y border-slate-200">
+      <section className="py-5 bg-white ">
         <div className="max-w-7xl mx-auto px-6">
           {/* Heading */}
           <div className="text-center mb-5">
