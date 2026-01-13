@@ -45,19 +45,19 @@ export function Header() {
         }`}
       >
         <div className="premium-container">
-          <div className="flex items-center justify-between h-16">
+          <div className="flex items-center h-16">
             {/* Logo */}
             <Link href="/" className="flex items-center">
-              {/* <Image
-                src="/logo.jpeg"
+              <Image
+                src="/vastra-logo-2.png"
                 alt="Vastra Logo"
-                width={50}
-                height={50}
-                className="ml-2"
-              /> */}
-              <span className="text-2xl font-playfair tracking-widest text-primary">
+                width={500}
+                height={500}
+                className="w-[18%] h-[18%]"
+              />
+              {/* <span className="text-2xl font-playfair tracking-widest text-primary">
                 VASTRA
-              </span>
+              </span> */}
             </Link>
 
             {/* Desktop Navigation */}

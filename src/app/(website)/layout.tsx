@@ -16,7 +16,7 @@ export default function Layout({ children }: { children: ReactNode }) {
         <NextTopLoader showSpinner={false} color="#cc9547" />
         <div className="side-padding">
           <Header />
-          <StickyDrawer />
+          {/* <StickyDrawer /> */}
           {children}
           <VKFooter />
         </div>

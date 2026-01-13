@@ -3,6 +3,7 @@ import httpClient from "@/lib/http-client";
 import { API_PREFIX, ApiRoutes } from "@/constants/api-routes";
 
 import { create } from "zustand";
+import { enqueueSnackbar } from "notistack";
 
 export type IResponseType = {
   status: boolean | string;
@@ -24,6 +25,13 @@ export const useInquiryManagementStore = create<IStore>((set, get) => ({
 
       const response = await httpClient.post(`/${API_PREFIX.SUPPORT}/enquiry-submit`, data);
       const resp = response?.data;
+      console.log("response", resp);
+
+      if (resp?.status === "SUCCESS") {
+
+        enqueueSnackbar(resp?.message, { variant: 'success' });
+
+      }
 
       set({ createInquiryLoading: false });
       return resp;

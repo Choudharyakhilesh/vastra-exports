@@ -9,6 +9,7 @@ import { useHomeStore } from "@/store/home-store";
 import { useInquiryManagementStore } from "@/store/inquiry-store";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { Clock, Mail, MapPin, MessageSquare, Phone, User } from "lucide-react";
+import { enqueueSnackbar } from "notistack";
 import { SubmitHandler, useForm } from "react-hook-form";
 import z from "zod";
 
@@ -53,7 +54,10 @@ const ContactPage = () => {
       country_code: countryCode,
     };
     const res = await apiCreateInquiry(formdata);
+    console.log("resres", res);
+
     if (res?.status === "SUCCESS") {
+      enqueueSnackbar(res?.message, { variant: "success" });
       reset();
       setValue("mobile", "");
     }
